@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Mónica Magaña</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <style>
+        /* Estilos para el panel de administración */
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f7;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background-color: #FF6B00;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .user-table th, .user-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .user-table th {
+            background-color: #f8f8f8;
+            font-weight: 600;
+        }
+        
+        .role-select {
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background-color: #FF6B00;
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Panel de Administración</h1>
+            <p>Gestión de usuarios y roles</p>
+        </div>
+        
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Fecha de Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="users-table-body">
+                <!-- Los usuarios se cargarán aquí mediante JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Configuración de Supabase (usar las mismas credenciales)
+        const SUPABASE_URL = 'https://tu-proyecto.supabase.co';
+        const SUPABASE_ANON_KEY = 'tu-anon-key';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // Cargar usuarios
+        async function loadUsers() {
+            const { data: users, error } = await supabase
+                .from('users')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            if (error) {
+                console.error('Error cargando usuarios:', error);
+                return;
+            }
+            
+            const tableBody = document.getElementById('users-table-body');
+            tableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${user.full_name || 'N/A'}</td>
+                    <td>${user.email}</td>
+                    <td>
+                        <select class="role-select" data-user-id="${user.id}">
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrador</option>
+                            <option value="territorio" ${user.role === 'territorio' ? 'selected' : ''}>Territorio</option>
+                            <option value="redes" ${user.role === 'redes' ? 'selected' : ''}>Redes Sociales</option>
+                        </select>
+                    </td>
+                    <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-primary save-role" data-user-id="${user.id}">Guardar</button>
+                        <button class="btn btn-danger delete-user" data-user-id="${user.id}">Eliminar</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Agregar event listeners para los botones
+            document.querySelectorAll('.save-role').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    const roleSelect = document.querySelector(`.role-select[data-user-id="${userId}"]`);
+                    const newRole = roleSelect.value;
+                    
+                    await updateUserRole(userId, newRole);
+                });
+            });
+            
+            document.querySelectorAll('.delete-user').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    if (confirm('¿Estás seguro de que quieres eliminar este usuario?')) {
+                        await deleteUser(userId);
+                    }
+                });
+            });
+        }
+        
+        // Actualizar rol de usuario
+        async function updateUserRole(userId, newRole) {
+            const { error } = await supabase
+                .from('users')
+                .update({ role: newRole })
+                .eq('id', userId);
+            
+            if (error) {
+                alert('Error actualizando rol: ' + error.message);
+            } else {
+                alert('Rol actualizado correctamente');
+            }
+        }
+        
+        // Eliminar usuario
+        async function deleteUser(userId) {
+            // Primero eliminar de la tabla users
+            const { error: userError } = await supabase
+                .from('users')
+                .delete()
+                .eq('id', userId);
+            
+            if (userError) {
+                alert('Error eliminando usuario: ' + userError.message);
+                return;
+            }
+            
+            // Luego eliminar de Auth (esto requiere una función edge o server-side)
+            alert('Usuario eliminado de la base de datos. Nota: Para eliminar completamente el usuario de Auth, se necesita una función server-side.');
+            
+            // Recargar la lista de usuarios
+            loadUsers();
+        }
+        
+        // Verificar si el usuario actual es administrador
+        async function checkAdmin() {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const { data: userData, error } = await supabase
+                .from('users')
+                .select('role')
+                .eq('id', session.user.id)
+                .single();
+            
+            if (error || userData.role !== 'admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Cargar usuarios si es administrador
+            loadUsers();
+        }
+        
+        // Ejecutar verificación al cargar
+        checkAdmin();
+    </script>
+</body>
+</html>

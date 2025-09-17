@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Redes Sociales — Panel</title>
+
+
+    <!-- Logo de la página -->
+    <link rel="icon" type="image/png" href="img/logo.ico">
+    <link rel="apple-touch-icon" href="img/logo.ico">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #e1306c;
+      --muted: #6c757d;
+    }
+    body {
+      background: linear-gradient(180deg,#fff0f5 0%, #ffe6f0 100%);
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+    .topbar {
+      height:72px;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      padding:0 1rem;
+    }
+    .brand .logo {
+      width:100px;
+      height:44px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent), #ff5fa2);
+      box-shadow:0 6px 18px rgba(225,48,108,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+    }
+    .panel {
+      border-radius:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.8));
+      box-shadow:0 6px 30px rgba(225,48,108,.1);
+      padding:1.25rem;
+    }
+    .btn-ghost {
+      background:transparent;
+      border:2px solid rgba(225,48,108,.15);
+      color:var(--accent);
+      padding:.45rem .9rem;
+      border-radius:10px;
+      font-weight:600;
+      text-decoration:none;
+    }
+    .btn-ghost:hover { background:rgba(225,48,108,.08); }
+    .small-muted { font-size:.85rem; color:var(--muted); }
+    .table thead { background:#ffe6f0; }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="container-fluid topbar mb-4">
+    <div class="brand d-flex align-items-center gap-2">
+      <div class="logo">📱</div>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem">Redes Sociales</div>
+        <div class="small-muted">Registro de publicaciones y contenidos</div>
+      </div>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a class="btn-ghost" href="index.html">Inicio</a>
+      <a class="btn-ghost" href="estadisticas.html">Estadísticas</a>
+      <a class="btn-ghost" href="territorio.html">Territorio</a>
+      <a class="btn-ghost" href="redes_sociales.html">Digital</a>
+      <a class="btn-ghost" href="agenda.html">Agenda</a>
+      <a class="btn-ghost" href="estructura.html" style="border-color: var(--mc-green); background: rgba(40,167,69,.1);">Estructura</a>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <div class="row g-4">
+      <!-- Formulario -->
+      <div class="col-lg-4">
+        <div class="panel">
+          <h5>Nuevo trabajo</h5>
+          <form id="workForm">
+            <div class="mb-2">
+              <label class="form-label">Persona responsable</label>
+              <input type="text" class="form-control" id="persona" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Tipo</label>
+              <select id="tipo" class="form-select" required>
+                <option value="Reel">Reel</option>
+                <option value="Publicación">Publicación</option>
+                <option value="Historia">Historia</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Fecha y hora</label>
+              <input type="datetime-local" class="form-control" id="fecha" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Enlace</label>
+              <input type="url" class="form-control" id="enlace" placeholder="https://...">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Notas</label>
+              <textarea class="form-control" id="notas" rows="2"></textarea>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Agregar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="col-lg-8">
+        <div class="panel">
+          <h5>Trabajos registrados</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle" id="worksTable">
+              <thead>
+                <tr>
+                  <th>Persona</th>
+                  <th>Tipo</th>
+                  <th>Fecha</th>
+                  <th>Enlace</th>
+                  <th>Notas</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="6" class="text-center small-muted">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // 🔑 Configura tu proyecto Supabase aquí
+    const supabaseUrl = "https://liixggvoutsznusrqdgi.supabase.co";  // tu URL de proyecto
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzem51c3JxZGdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0MTgwMzMsImV4cCI6MjA3MTk5NDAzM30.6kNgU-st-L0KTaFLZPhSKidgzshZHJ4MXhP1q8pIeR4";       // tu clave ANON pública
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    const form = document.getElementById('workForm');
+    const table = document.getElementById('worksTable').querySelector('tbody');
+
+    async function loadWorks(){
+      const { data, error } = await supabase.from("redes_sociales").select("*").order("fecha",{ascending:false});
+      if(error){ console.error(error); return; }
+
+      if(data.length === 0){
+        table.innerHTML = '<tr><td colspan="6" class="text-center small-muted">No hay trabajos aún.</td></tr>';
+        return;
+      }
+      table.innerHTML = data.map(w=>`
+        <tr>
+          <td>${w.persona}</td>
+          <td>${w.tipo}</td>
+          <td>${new Date(w.fecha).toLocaleString()}</td>
+          <td>${w.enlace ? `<a href="${w.enlace}" target="_blank">Ver</a>`:''}</td>
+          <td>${w.notas || ''}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger" onclick="removeWork(${w.id})">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+      form.addEventListener('submit', async e=>{
+        e.preventDefault();
+
+        const work = {
+          persona: document.getElementById('persona').value,
+          tipo: document.getElementById('tipo').value,
+          fecha: document.getElementById('fecha').value.replace("T", " "),
+          enlace: document.getElementById('enlace').value,
+          notas: document.getElementById('notas').value
+        };
+
+        const { data, error } = await supabase.from("redes_sociales").insert([work]).select();
+
+        if(error){ 
+          console.error("❌ Error en insert:", error);
+          alert("Error al guardar: " + error.message); 
+          return; 
+        }
+
+        console.log("✅ Insert correcto:", data);
+        form.reset();
+        loadWorks();
+      });
+
+
+
+    async function removeWork(id){
+      if(!confirm("¿Eliminar este trabajo?")) return;
+      const { error } = await supabase.from("redes_sociales").delete().eq("id",id);
+      if(error){ alert("Error al eliminar"); console.error(error); return; }
+      loadWorks();
+    }
+
+    loadWorks();
+  </script>
+</body>
+</html>

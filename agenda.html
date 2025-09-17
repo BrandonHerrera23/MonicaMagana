@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda — Diputada</title>
+
+  <!-- Logo -->
+  <link rel="icon" type="image/png" href="img/logo.ico">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- FullCalendar -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+  <style>
+    :root {
+      --accent: #3b82f6; /* Azul elegante */
+      --muted: #6c757d;
+    }
+    body {
+      background: linear-gradient(180deg,#f0f7ff 0%, #e6f0ff 100%);
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+    .topbar {
+      height:72px;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      padding:0 1rem;
+    }
+    .brand .logo {
+      width:100px;
+      height:44px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent), #60a5fa);
+      box-shadow:0 6px 18px rgba(59,130,246,.15);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+    }
+    .panel {
+      border-radius:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+      box-shadow:0 6px 30px rgba(59,130,246,.1);
+      padding:1.25rem;
+    }
+    .btn-ghost {
+      background:transparent;
+      border:2px solid rgba(59,130,246,.2);
+      color:var(--accent);
+      padding:.45rem .9rem;
+      border-radius:10px;
+      font-weight:600;
+      text-decoration:none;
+    }
+    .btn-ghost:hover { background:rgba(59,130,246,.1); }
+    .small-muted { font-size:.85rem; color:var(--muted); }
+    .table thead { background:#e6f0ff; }
+    #calendar {
+      max-width: 100%;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="container-fluid topbar mb-4">
+    <div class="brand d-flex align-items-center gap-2">
+      <div class="logo">📅</div>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem">Agenda de la Diputada</div>
+        <div class="small-muted">Eventos, reuniones y compromisos</div>
+      </div>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a class="btn-ghost" href="index.html">Inicio</a>
+      <a class="btn-ghost" href="estadisticas.html">Estadísticas</a>
+      <a class="btn-ghost" href="territorio.html">Territorio</a>
+      <a class="btn-ghost" href="redes_sociales.html">Digital</a>
+      <a class="btn-ghost" href="agenda.html">Agenda</a>
+      <a class="btn-ghost" href="estructura.html">Estructura</a>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <div class="row g-4">
+      <!-- Formulario -->
+      <div class="col-lg-4">
+        <div class="panel">
+          <h5>Nuevo evento</h5>
+          <form id="agendaForm">
+            <div class="mb-2">
+              <label class="form-label">Título del evento</label>
+              <input type="text" class="form-control" id="titulo" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Fecha y hora de inicio</label>
+              <input type="datetime-local" class="form-control" id="fecha_inicio" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Fecha y hora de fin</label>
+              <input type="datetime-local" class="form-control" id="fecha_fin" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Lugar</label>
+              <input type="text" class="form-control" id="lugar">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Asistentes</label>
+              <input type="text" class="form-control" id="asistentes" placeholder="Separar con comas">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Notas</label>
+              <textarea class="form-control" id="notas" rows="2"></textarea>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Agregar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="col-lg-8">
+        <div class="panel">
+          <h5>Agenda programada</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle" id="agendaTable">
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Inicio</th>
+                  <th>Fin</th>
+                  <th>Lugar</th>
+                  <th>Asistentes</th>
+                  <th>Notas</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="7" class="text-center small-muted">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calendario -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="panel">
+          <h5>Vista semanal</h5>
+          <div id="calendar"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Configuración de Supabase
+    const supabaseUrl = "https://liixggvoutsznusrqdgi.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzem51c3JxZGdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0MTgwMzMsImV4cCI6MjA3MTk5NDAzM30.6kNgU-st-L0KTaFLZPhSKidgzshZHJ4MXhP1q8pIeR4";
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    const form = document.getElementById('agendaForm');
+    const table = document.getElementById('agendaTable').querySelector('tbody');
+    let calendar;
+
+    async function loadAgenda(){
+      const { data, error } = await supabase.from("agenda").select("*").order("fecha_inicio",{ascending:true});
+      if(error){ console.error(error); return; }
+
+      // Tabla
+      if(data.length === 0){
+        table.innerHTML = '<tr><td colspan="7" class="text-center small-muted">No hay eventos aún.</td></tr>';
+      } else {
+        table.innerHTML = data.map(ev=>`
+          <tr>
+            <td>${ev.titulo}</td>
+            <td>${new Date(ev.fecha_inicio).toLocaleString()}</td>
+            <td>${new Date(ev.fecha_fin).toLocaleString()}</td>
+            <td>${ev.lugar || ''}</td>
+            <td>${ev.asistentes || ''}</td>
+            <td>${ev.notas || ''}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" onclick="removeEvent(${ev.id})">Eliminar</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Eventos para el calendario
+      const eventosCalendar = data.map(ev => ({
+        title: ev.titulo,
+        start: ev.fecha_inicio,
+        end: ev.fecha_fin,
+        color: "#3b82f6"
+      }));
+
+      // Renderizar calendario
+      if(calendar){
+        calendar.removeAllEvents();
+        eventosCalendar.forEach(ev => calendar.addEvent(ev));
+      }
+    }
+
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const event = {
+        titulo: document.getElementById('titulo').value,
+        fecha_inicio: document.getElementById('fecha_inicio').value.replace("T"," "),
+        fecha_fin: document.getElementById('fecha_fin').value.replace("T"," "),
+        lugar: document.getElementById('lugar').value,
+        asistentes: document.getElementById('asistentes').value,
+        notas: document.getElementById('notas').value
+      };
+
+      const { error } = await supabase.from("agenda").insert([event]);
+      if(error){ alert("Error al guardar: " + error.message); console.error(error); return; }
+
+      form.reset();
+      loadAgenda();
+    });
+
+    async function removeEvent(id){
+      if(!confirm("¿Eliminar este evento?")) return;
+      const { error } = await supabase.from("agenda").delete().eq("id",id);
+      if(error){ alert("Error al eliminar"); console.error(error); return; }
+      loadAgenda();
+    }
+
+    // Inicializar calendario
+    document.addEventListener('DOMContentLoaded', function() {
+      const calendarEl = document.getElementById('calendar');
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        locale: 'es',
+        allDaySlot: false,
+        slotMinTime: "08:00:00",
+        slotMaxTime: "22:00:00",
+        events: []
+      });
+      calendar.render();
+      loadAgenda();
+    });
+  </script>
+</body>
+</html>

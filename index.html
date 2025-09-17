@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diputada Mónica Magaña - Movimiento Ciudadano</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/inicio.css">
+    <!-- Incluir Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    
+</head>
+<body>
+    <!-- Header con navegación -->
+    <header>
+        <div class="logo">
+            <div class="logo-text">Mónica Magaña</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#about">Quién es</a></li>
+                <li><a href="#work">Trabajo Legislativo</a></li>
+                <li><a href="#allies">Alianzas</a></li>
+                <li><a href="#contact">Contacto</a></li>
+                <li><a href="#" id="login-link" class="login-btn">Iniciar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<!-- Hero Section con Video -->
+    <section class="hero">
+        <div class="video-container">
+            <video autoplay muted loop>
+                <!-- Video de fondo - en una implementación real, aquí iría un video sobre Mónica Magaña -->
+                <source src="img/MónicaMVideo1.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1>Mónica Magaña</h1>
+            <p>Diputada de Movimiento Ciudadano - Comprometida con Jalisco</p>
+            <a href="#about" class="cta-button">Conoce más</a>
+        </div>
+    </section>
+
+    <!-- Sección Quién es -->
+    <section id="about">
+        <h2 class="section-title">¿Quién es Mónica Magaña?</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <img src="img/trayectoriap2.jpg" alt="Mónica Magaña">
+                <div class="card-content">
+                    <h3>Trayectoria Política</h3>
+                    <p>Mónica Magaña es una diputada comprometida con el bienestar de los jaliscienses. Con una amplia trayectoria en servicio público, ha trabajado incansablemente para mejorar la calidad de vida en su estado.</p>
+                </div>
+            </div>
+            <div class="info-card">
+                <img src="img/acad.jpg" alt="Formación académica">
+                <div class="card-content">
+                    <h3>Formación Académica</h3>
+                    <p>Profesional con estudios en derecho y administración pública. Su formación le ha permitido desarrollar una visión integral para abordar los desafíos de la sociedad jalisciense.</p>
+                </div>
+            </div>
+            <div class="info-card">
+                <img src="img/compromiso.jpg" alt="Compromiso social">
+                <div class="card-content">
+                    <h3>Compromiso Social</h3>
+                    <p>Su trabajo siempre ha estado orientado hacia el beneficio de las comunidades más vulnerables, promoviendo iniciativas que fomentan la igualdad y el desarrollo social.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Trabajo Legislativo -->
+    <section id="work" class="gray-section">
+        <h2 class="section-title">Trabajo Legislativo</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <img src="img/leyesimp.jpg" alt="Leyes trabajadas">
+                <div class="card-content">
+                    <h3>Leyes Impulsadas</h3>
+                    <p>Ha trabajado en la elaboración y promoción de leyes importantes en materia de salud, educación y desarrollo social, siempre con un enfoque en los derechos humanos.</p>
+                </div>
+            </div>
+            <div class="info-card">
+                <img src="img/secresalud.jpg" alt="Comisión de Salud">
+                <div class="card-content">
+                    <h3>Comisión de Salud</h3>
+                    <p>Como Presidenta de la Comisión de Salud, ha impulsado iniciativas para mejorar el sistema de salud pública y garantizar el acceso a servicios médicos de calidad.</p>
+                </div>
+            </div>
+            <div class="info-card">
+                <img src="img/mesadirect.jpg" alt="Mesa Directiva">
+                <div class="card-content">
+                    <h3>Mesa Directiva del Congreso</h3>
+                    <p>Durante su presidencia en la Mesa Directiva del Congreso, promovió la transparencia y el trabajo legislativo eficiente en beneficio de la ciudadanía.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Alianzas -->
+    <section id="allies" class="allies-section">
+        <h2 class="section-title">Alianzas y Trabajo Conjunto</h2>
+        <div class="allies-grid">
+            <div class="ally-card">
+                <img src="img/unicef.jpg" alt="UNICEF">
+                <h3>UNICEF</h3>
+                <p>Alianza histórica con UNICEF para promover los derechos de la infancia y implementar programas de desarrollo infantil.</p>
+            </div>
+            <div class="ally-card">
+                <img src="img/jalimg.jpg" alt="Gobierno de Jalisco" style="width: 80px; height: 80px; object-fit: contain;">
+                <h3>Gobierno de Jalisco</h3>
+                <p>Trabajo conjunto con el Gobernador Pablo Lemus para el desarrollo de políticas públicas en beneficio de los jaliscienses.</p>
+            </div>
+            <div class="ally-card">
+                <img src="img/zapopgob.jpg" alt="Municipio de Guadalajara" style="width: 80px; height: 80px; object-fit: contain;">
+                <h3>Municipio de Zapopan</h3>
+                <p>Colaboración con el Alcalde Juan José Frangie para implementar programas de desarrollo urbano y social.</p>
+            </div>
+        </div>
+    </section>
+
+
+
+<!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>Mónica Magaña</h3>
+                <p>Diputada de Movimiento Ciudadano comprometida con el bienestar de los jaliscienses.</p>
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/MonicaMaganaM"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://x.com/monicamgn?lang=es"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.instagram.com/monica.maganam/"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/@MonicaMagana"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Enlaces</h3>
+                <ul>
+                    <li><a href="#about">Quién es</a></li>
+                    <li><a href="#work">Trabajo Legislativo</a></li>
+                    <li><a href="#allies">Alianzas</a></li>
+                    <li><a href="#contact">Contacto</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contacto</h3>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i><a href="https://maps.app.goo.gl/pU76P1XyoxPh7TqZ7">  Congreso del Estado de Jalisco</a></li>
+                    <li><i class="fas fa-phone"></i> (33) 18574935</li>
+                    <li><i class="fas fa-envelope"></i> monicamagana@congreso.gob.mx</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2023 Mónica Magaña - Movimiento Ciudadano. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Modal de Autenticación (Login/Registro) -->
+    <div class="auth-modal" id="auth-modal">
+        <span class="close-modal">&times;</span>
+        <div class="auth-content">
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Iniciar Sesión</div>
+                <div class="auth-tab" data-tab="register">Registrarse</div>
+            </div>
+
+            <!-- Formulario de Login -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit" class="auth-submit">Ingresar</button>
+                <div id="login-error" class="error-message"></div>
+                <div id="email-not-verified" class="error-message" style="display: none;">
+                    Email no verificado. Por favor revisa tu correo y haz clic en el enlace de verificación.
+                    <button type="button" id="resend-verification" style="background: none; border: none; color: #007bff; text-decoration: underline; cursor: pointer;">
+                        Reenviar email de verificación
+                    </button>
+                </div>
+            </form>
+
+            <!-- Formulario de Registro -->
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-name">Nombre Completo</label>
+                    <input type="text" id="register-name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Contraseña</label>
+                    <input type="password" id="register-password" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm-password">Confirmar Contraseña</label>
+                    <input type="password" id="register-confirm-password" name="confirmPassword" required>
+                </div>
+                <button type="submit" class="auth-submit">Registrarse</button>
+                <div id="register-error" class="error-message"></div>
+                <div id="register-success" class="success-message"></div>
+                <div id="verification-sent" class="verification-message" style="display: none;">
+                    <p>¡Te hemos enviado un email de verificación!</p>
+                    <p>Por favor revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Supabase
+        const SUPABASE_URL = 'https://liixggvoutsznusrqdgi.supabase.co'; // Reemplaza con tu URL de Supabase
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzenVzcXJkZ2kiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTY5NjE0NDYxOCwiZXhwIjoyMDExNzIwNjE4fQ.4h2kR6MlK13Hkf9z7KqJ3Q4Z4Z4Z4Z4Z4Z4Z4Z4Z4Z4'; // Reemplaza con tu clave anónima de Supabase
+
+        // Inicializar Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Estado de autenticación
+        let currentUser = null;
+
+        // Funcionalidad para el modal de autenticación
+        document.getElementById('login-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('auth-modal').style.display = 'flex';
+        });
+
+        document.querySelector('.close-modal').addEventListener('click', function() {
+            document.getElementById('auth-modal').style.display = 'none';
+            clearErrors();
+        });
+
+        // Cerrar modal al hacer clic fuera del contenido
+        window.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('auth-modal')) {
+                document.getElementById('auth-modal').style.display = 'none';
+                clearErrors();
+            }
+        });
+
+        // Cambio entre pestañas de login y registro
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Activar pestaña seleccionada
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Mostrar formulario correspondiente
+                const tabName = this.getAttribute('data-tab');
+                document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                document.getElementById(`${tabName}-form`).classList.add('active');
+                
+                clearErrors();
+            });
+        });
+
+        // Limpiar mensajes de error
+        function clearErrors() {
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('register-error').textContent = '';
+            document.getElementById('register-success').textContent = '';
+            document.getElementById('email-not-verified').style.display = 'none';
+            document.getElementById('verification-sent').style.display = 'none';
+        }
+
+        // Reenviar email de verificación
+        document.getElementById('resend-verification').addEventListener('click', async function() {
+            const email = document.getElementById('login-email').value;
+            
+            if (!email) {
+                document.getElementById('login-error').textContent = 'Por favor ingresa tu email';
+                return;
+            }
+            
+            try {
+                const { error } = await supabase.auth.resend({
+                    type: 'signup',
+                    email: email,
+                });
+                
+                if (error) throw error;
+                
+                document.getElementById('login-error').textContent = '';
+                document.getElementById('email-not-verified').style.display = 'none';
+                alert('Email de verificación reenviado. Por favor revisa tu bandeja de entrada.');
+            } catch (error) {
+                console.error('Error reenviando verificación:', error);
+                document.getElementById('login-error').textContent = error.message;
+            }
+        });
+
+        // Validación de registro
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            // Validaciones
+            if (password !== confirmPassword) {
+                document.getElementById('register-error').textContent = 'Las contraseñas no coinciden';
+                return;
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('register-error').textContent = 'La contraseña debe tener al menos 6 caracteres';
+                return;
+            }
+            
+            try {
+                // Registrar usuario en Auth de Supabase
+                const { data: authData, error: authError } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            full_name: name,
+                            role: 'territorio' // Rol por defecto
+                        },
+                        emailRedirectTo: window.location.origin // Redirigir a esta página después de verificación
+                    }
+                });
+                
+                if (authError) {
+                    // Manejar error de tasa límite (rate limiting)
+                    if (authError.message.includes('seconds')) {
+                        document.getElementById('register-error').textContent = 'Por favor espera un minuto antes de intentar registrarte nuevamente.';
+                    } else {
+                        throw authError;
+                    }
+                    return;
+                }
+                
+                // Si el registro fue exitoso, mostrar mensaje
+                document.getElementById('register-success').textContent = 'Registro exitoso.';
+                document.getElementById('verification-sent').style.display = 'block';
+                
+                // Limpiar formulario
+                document.getElementById('register-form').reset();
+                
+            } catch (error) {
+                console.error('Error en registro:', error);
+                document.getElementById('register-error').textContent = error.message;
+            }
+        });
+
+        // Inicio de sesión
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                // Iniciar sesión con Supabase
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
+                
+                if (error) {
+                    // Manejar error de email no verificado
+                    if (error.message === 'Email not confirmed') {
+                        document.getElementById('login-error').textContent = '';
+                        document.getElementById('email-not-verified').style.display = 'block';
+                        return;
+                    }
+                    throw error;
+                }
+                
+                // Obtener información del usuario desde la tabla users
+                const { data: userData, error: userError } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('id', data.user.id)
+                    .single();
+                
+                if (userError) {
+                    // Si el usuario no existe en la tabla users, crearlo
+                    const { error: insertError } = await supabase
+                        .from('users')
+                        .insert([
+                            { 
+                                id: data.user.id, 
+                                email: data.user.email,
+                                full_name: data.user.user_metadata.full_name || '',
+                                role: data.user.user_metadata.role || 'territorio'
+                            }
+                        ]);
+                    
+                    if (insertError) throw insertError;
+                    
+                    // Recargar datos del usuario
+                    currentUser = {
+                        ...data.user,
+                        role: data.user.user_metadata.role || 'territorio'
+                    };
+                } else {
+                    currentUser = {
+                        ...data.user,
+                        role: userData.role
+                    };
+                }
+                
+                // Cerrar modal
+                document.getElementById('auth-modal').style.display = 'none';
+                
+                // Redirigir según el rol
+                redirectBasedOnRole(currentUser.role);
+                
+            } catch (error) {
+                console.error('Error en login:', error);
+                document.getElementById('login-error').textContent = error.message;
+            }
+        });
+
+        // Función para redirigir según el rol
+        function redirectBasedOnRole(role) {
+            switch(role) {
+                case 'admin':
+                    window.location.href = 'admin-dashboard.html'; // Página de administración
+                    break;
+                case 'territorio':
+                    window.location.href = 'territorio.html';
+                    break;
+                case 'redes':
+                    window.location.href = 'redes_sociales.html';
+                    break;
+                default:
+                    window.location.href = 'index.html';
+            }
+        }
+
+        // Verificar si hay una sesión activa al cargar la página
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (session) {
+                // Obtener información del usuario
+                const { data: userData, error } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('id', session.user.id)
+                    .single();
+                
+                if (!error) {
+                    currentUser = {
+                        ...session.user,
+                        role: userData.role
+                    };
+                    
+                    // Cambiar el texto del botón de login
+                    document.getElementById('login-link').textContent = 'Mi Cuenta';
+                }
+            }
+            
+            // Verificar si hay un token de verificación en la URL
+            handleEmailVerification();
+        }
+
+        // Manejar la verificación de email desde el enlace
+        async function handleEmailVerification() {
+            const hash = window.location.hash;
+            if (hash.includes('type=recovery')) {
+                // Esto es para recuperación de contraseña, no para verificación
+                return;
+            }
+            
+            // Verificar si hay un token de acceso en la URL (para verificación de email)
+            const { data, error } = await supabase.auth.getSession();
+            if (data.session) {
+                // El usuario ha sido verificado y tiene una sesión activa
+                window.location.hash = '';
+                
+                // Obtener información del usuario
+                const { data: userData, error: userError } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('id', data.session.user.id)
+                    .single();
+                
+                if (!userError) {
+                    currentUser = {
+                        ...data.session.user,
+                        role: userData.role
+                    };
+                    
+                    // Redirigir según el rol
+                    redirectBasedOnRole(currentUser.role);
+                }
+            }
+        }
+
+        // Ejecutar verificación de autenticación al cargar
+        checkAuth();
+
+        // Animación suave al hacer scroll a las secciones
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                if (this.getAttribute('href') === '#' || this.getAttribute('id') === 'login-link') return;
+                
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+
