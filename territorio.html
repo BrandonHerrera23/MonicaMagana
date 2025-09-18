@@ -1,226 +1,542 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Territorio - Movimiento Ciudadano</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estadísticas — Panel</title>
 
-      <!-- Logo de la página -->
-  <link rel="icon" type="image/png" href="img/logo.ico">
-  <link rel="apple-touch-icon" href="img/logo.ico">
+    <link rel="icon" type="image/png" href="img/logo.ico">
+    <link rel="apple-touch-icon" href="img/logo.ico">
 
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-
-  <!-- Bootstrap -->
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Font Awesome -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <!-- Bootstrap 5, Chart.js, SheetJS, ChartDataLabels -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
   <style>
-    :root{
+    :root {
       --accent: #6f42c1; /* púrpura elegante */
       --muted: #6c757d;
     }
-    body{
+    body {
       background: linear-gradient(180deg,#fbfbff 0%, #f3f0ff 100%);
-      font-family: Inter, system-ui, Arial, sans-serif
+      font-family: Inter, system-ui, Arial, sans-serif;
     }
-    .topbar{
+    .topbar {
       height:72px;
       display:flex;
       align-items:center;
-      justify-content:space-between;
-      padding:0 2rem;
-      background:#fff;
-      box-shadow:0 2px 6px rgba(0,0,0,.05)
+      gap:1rem;
+      padding:0 1rem;
     }
-    .brand{
+    .brand {
       display:flex;
       align-items:center;
-      gap:.6rem
+      gap:.6rem;
     }
-    .brand .logo{
-      width:100px; height:44px;
+    .brand .logo {
+      width:100px;
+      height:44px;
       border-radius:10px;
-      background:linear-gradient(135deg,var(--accent), #f6e743);
+      background:linear-gradient(135deg,var(--accent), #9b5de5);
       box-shadow:0 6px 18px rgba(111,66,193,.12);
-      display:flex; align-items:center; justify-content:center;
-      color:white; font-weight:700
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
     }
-    .panel{
+    .panel {
       border-radius:14px;
       background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.75));
       box-shadow:0 6px 30px rgba(107,70,193,.06);
       padding:1.25rem;
-      margin-bottom:1.5rem
     }
-    #map{height:400px; border-radius:12px}
-    .btn-ghost{
+    .btn-ghost {
       background:transparent;
       border:2px solid rgba(111,66,193,.12);
       color:var(--accent);
       padding:.45rem .9rem;
       border-radius:10px;
-      font-weight:600
+      font-weight:600;
+      text-decoration:none;
     }
-    .upload-drop{
+    .btn-ghost:hover {
+      background:rgba(111,66,193,.06);
+    }
+    .upload-drop {
       border:2px dashed rgba(111,66,193,.14);
       padding:1.25rem;
       border-radius:12px;
       text-align:center;
-      cursor:pointer
+      cursor:pointer;
     }
-    .small-muted{font-size:.85rem; color:var(--muted)}
-    .file-list{max-height:160px; overflow:auto}
+    .small-muted {
+      font-size:.85rem;
+      color:var(--muted);
+    }
+    .file-list {
+      max-height:160px;
+      overflow:auto;
+    }
+    .table thead {
+      background:#f3f0ff;
+    }
   </style>
 </head>
-
 <body>
   <!-- Topbar -->
-  <div class="topbar">
+  <header class="container-fluid topbar mb-4">
     <div class="brand">
-      <div class="logo">MC</div>
-      <span><strong>Mónica Magaña</strong></span>
+      <div class="logo">📊</div>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem">Territorio</div>
+        <div class="small-muted">Carga Excel · genera gráficos · exporta datos</div>
+      </div>
     </div>
-    <nav>
-      <a class="btn-ghost" href="index.html">Inicio</a>
-      <a class="btn-ghost" href="estadisticas.html">Estadísticas</a>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a class="btn-ghost" href="inicio.html">Inicio</a>
+      <!--<a class="btn-ghost" href="estadisticas.html">Estadísticas</a>-->
       <a class="btn-ghost" href="territorio.html">Territorio</a>
       <a class="btn-ghost" href="redes_sociales.html">Digital</a>
       <a class="btn-ghost" href="agenda.html">Agenda</a>
       <a class="btn-ghost" href="estructura.html" style="border-color: var(--mc-green); background: rgba(40,167,69,.1);">Estructura</a>
-    </nav>
-  </div>
+    </div>
+  </header>
 
-  <div class="container py-5">
-    <h2 class="text-center mb-4"><i class="fas fa-map-marked-alt text-success"></i> Territorio</h2>
-    <ul class="nav nav-tabs justify-content-center mb-4" id="territorioTabs" role="tablist">
-      <li class="nav-item">
-        <a class="nav-link active" id="pap-tab" data-toggle="tab" href="#pap" role="tab">PaP (Encuestas)</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" id="sectorial-tab" data-toggle="tab" href="#sectorial" role="tab">Sectorial</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" id="calle-tab" data-toggle="tab" href="#calle" role="tab">Trabajo de Calle</a>
-      </li>
-    </ul>
-
-    <div class="tab-content">
-      <!-- PaP -->
-      <div class="tab-pane fade show active" id="pap" role="tabpanel">
+  <!-- Main -->
+  <main class="container">
+    <div class="row g-4">
+          <!-- === NUEVO APARTADO: DATOS DESDE SUPABASE === -->
+    <div class="row g-4 mt-2">
+      <!-- Lateral Izquierdo -->
+      <div class="col-lg-4">
         <div class="panel">
-          <h4><i class="fas fa-poll text-primary"></i> Estadísticas de Encuestas</h4>
-          <canvas id="papChart" class="mt-3"></canvas>
+          <h5>Datos desde base de datos</h5>
+          <p class="small-muted">Selecciona tabla y columnas almacenadas en Supabase.</p>
+
+          <div class="mb-2">
+            <label class="form-label">Tabla</label>
+            <select id="dbTableSelect" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Columna X</label>
+            <select id="dbColX" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Columna Y</label>
+            <select id="dbColY" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Tipo de gráfico</label>
+            <select id="dbChartType" class="form-select">
+              <option value="bar">Barras</option>
+              <option value="line">Línea</option>
+              <option value="pie">Pastel</option>
+              <option value="doughnut">Anillo</option>
+            </select>
+          </div>
+          <div class="d-grid">
+            <button id="btnDbDraw" class="btn btn-success">Generar gráfico</button>
+          </div>
         </div>
       </div>
 
-      <!-- Sectorial -->
-      <div class="tab-pane fade" id="sectorial" role="tabpanel">
-        <div class="panel">
-          <h4><i class="fas fa-map text-success"></i> Mapa Recorridos</h4>
-          <div id="map" class="mt-3"></div>
+      <!-- Derecha -->
+      <div class="col-lg-8">
+        <div class="panel mb-3">
+          <h5>Vista de datos (BD)</h5>
+          <div id="dbTableContainer" style="max-height:260px; overflow:auto;"></div>
         </div>
-      </div>
 
-      <!-- Trabajo de Calle -->
-      <div class="tab-pane fade" id="calle" role="tabpanel">
         <div class="panel">
-          <h4><i class="fas fa-users text-warning"></i> Reportes de Trabajo de Calle</h4>
-          <form class="mt-3">
-            <div class="form-group">
-              <label>Descripción</label>
-              <textarea class="form-control" rows="3" placeholder="Describe la actividad realizada"></textarea>
-            </div>
-            <div class="form-group">
-              <label>Subir Foto</label>
-              <input type="file" class="form-control-file">
-            </div>
-            <button type="submit" class="btn btn-warning">Enviar Reporte</button>
-          </form>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="m-0">Gráfico (BD)</h5>
+            <div class="small-muted">Datos de Supabase</div>
+          </div>
+          <canvas id="dbChartCanvas" height="320"></canvas>
         </div>
       </div>
     </div>
-  </div>
 
-  <footer class="text-center py-4 small-muted">
-    &copy; 2025 Movimiento Ciudadano
-  </footer>
+      <!-- Lateral Izquierdo -->
+      <div class="col-lg-4">
+        <div class="panel">
+          <h5>Cargar archivos</h5>
+          <p class="small-muted">Arrastra o selecciona archivos Excel (.xls, .xlsx). Puedes cargar varios.</p>
 
-  <!-- Scripts -->
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+          <label id="dropzone" class="upload-drop mb-3" for="fileInput">
+            <div style="font-weight:600; color:var(--accent)">Arrastra o haz clic para seleccionar archivos</div>
+            <div class="small-muted">Se convertirán en tablas interactivas</div>
+          </label>
+
+          <input id="fileInput" type="file" accept=".xls,.xlsx" multiple style="display:none">
+
+          <div class="file-list mb-3" id="fileList"></div>
+
+          <div class="d-grid gap-2">
+            <button id="btnPreview" class="btn btn-primary" disabled>Previsualizar datos</button>
+            <button id="btnExportJSON" class="btn btn-outline-secondary" disabled>Exportar a JSON</button>
+          </div>
+        </div>
+
+        <div class="panel mt-3">
+          <h6>Opciones de gráfico</h6>
+          <div class="mb-2">
+            <label class="form-label">Hoja</label>
+            <select id="sheetSelect" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Columna X</label>
+            <select id="colX" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Columna Y</label>
+            <select id="colY" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Tipo de gráfico</label>
+            <select id="chartType" class="form-select">
+              <option value="bar">Barras</option>
+              <option value="line">Línea</option>
+              <option value="pie">Pastel</option>
+              <option value="doughnut">Anillo</option>
+            </select>
+          </div>
+          <div class="d-grid">
+            <button id="btnDraw" class="btn btn-success" disabled>Generar gráfico</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derecha -->
+      <div class="col-lg-8">
+        <div class="panel mb-3">
+          <h5>Vista de datos</h5>
+          <div id="tableContainer" style="max-height:260px; overflow:auto; margin-bottom:0.5rem"></div>
+          <div class="small-muted">Selecciona la hoja y columnas para graficar.</div>
+        </div>
+
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="m-0">Gráfico</h5>
+            <div class="small-muted">Descarga PNG desde el menú</div>
+          </div>
+          <canvas id="chartCanvas" height="320"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts: igual que antes -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    // 🔹 Configura Supabase
-    const supabaseUrl = "https://TU-PROJECT.supabase.co";
-    const supabaseKey = "TU-API-KEY";
-    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+    // Estado simple en memoria (cuando quieras guardarlo en BD exporta JSON y súbelo al servidor)
+    const state = {files: [], sheets: {}, activeSheet: null, currentData: []};
 
-    // 🔹 Gráfico desde Supabase
-    async function loadPapData() {
-      const { data, error } = await supabase.from("encuestas").select("zona, total");
-      if (error) {
-        console.error("Error cargando datos:", error);
-        return;
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileList = document.getElementById('fileList');
+    const sheetSelect = document.getElementById('sheetSelect');
+    const colX = document.getElementById('colX');
+    const colY = document.getElementById('colY');
+    const btnPreview = document.getElementById('btnPreview');
+    const btnExportJSON = document.getElementById('btnExportJSON');
+    const btnDraw = document.getElementById('btnDraw');
+    const tableContainer = document.getElementById('tableContainer');
+    const chartCanvas = document.getElementById('chartCanvas');
+
+    let chartInstance = null;
+
+    // Helpers
+    function renderFileList(){
+      if(state.files.length===0){ fileList.innerHTML = '<div class="small-muted">No hay archivos cargados</div>'; return }
+      fileList.innerHTML = state.files.map((f,i)=>`<div class="d-flex justify-content-between align-items-center py-1"><div><strong>${f.name}</strong><div class="small-muted">${f.size} bytes</div></div><div><button class="btn btn-sm btn-link" onclick="removeFile(${i})">Eliminar</button></div></div>`).join('');
+    }
+
+    window.removeFile = (index)=>{ state.files.splice(index,1); renderFileList(); resetState(); }
+
+    function resetState(){ state.sheets = {}; state.activeSheet = null; state.currentData = []; sheetSelect.innerHTML=''; colX.innerHTML=''; colY.innerHTML=''; btnPreview.disabled = true; btnExportJSON.disabled = true; btnDraw.disabled = true; tableContainer.innerHTML=''; if(chartInstance){ chartInstance.destroy(); chartInstance = null }
+    }
+
+    dropzone.addEventListener('click', ()=> fileInput.click());
+
+    dropzone.addEventListener('dragover', (e)=>{ e.preventDefault(); dropzone.style.borderColor = 'rgba(111,66,193,.5)'; })
+    dropzone.addEventListener('dragleave', ()=>{ dropzone.style.borderColor = 'rgba(111,66,193,.14)'; })
+
+    dropzone.addEventListener('drop', (e)=>{
+      e.preventDefault(); dropzone.style.borderColor = 'rgba(111,66,193,.14)';
+      const dt = e.dataTransfer;
+      handleFiles(dt.files);
+    })
+
+    fileInput.addEventListener('change', ()=> handleFiles(fileInput.files));
+
+    function handleFiles(fileListObj){
+      const arr = Array.from(fileListObj).filter(f=>/\.xlsx?$|\.xls$/i.test(f.name));
+      if(arr.length===0) return alert('Solo archivos Excel (.xls, .xlsx)')
+      arr.forEach(f=> state.files.push(f));
+      renderFileList();
+      readAllFiles();
+    }
+
+    async function readAllFiles(){
+      resetState();
+      for(const f of state.files){
+        const data = await f.arrayBuffer();
+        const wb = XLSX.read(data, {type:'array'});
+        wb.SheetNames.forEach(name=>{
+          // Guardamos cada hoja con clave <archivo>::<hoja>
+          const key = `${f.name}::${name}`;
+          const sheet = wb.Sheets[name];
+          const json = XLSX.utils.sheet_to_json(sheet, {defval: null});
+          state.sheets[key] = {file: f.name, name, data: json};
+        })
       }
+      populateSheetSelect();
+      btnPreview.disabled = false;
+      btnExportJSON.disabled = false;
+    }
 
-      const labels = data.map(d => d.zona);
-      const values = data.map(d => d.total);
+    function populateSheetSelect(){
+      const keys = Object.keys(state.sheets);
+      sheetSelect.innerHTML = keys.map(k=>`<option value="${k}">${k}</option>`).join('');
+      if(keys.length) { sheetSelect.value = keys[0]; onSheetChange(); }
+    }
 
-      const ctx = document.getElementById("papChart").getContext("2d");
-      new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: labels,
-          datasets: [{
-            label: "Encuestas Realizadas",
-            data: values,
-            backgroundColor: ["#6f42c1","#28a745","#ffc107","#007bff"]
-          }]
+    sheetSelect.addEventListener('change', onSheetChange);
+
+    function onSheetChange(){
+      const key = sheetSelect.value; if(!key) return;
+      state.activeSheet = key; const data = state.sheets[key].data || [];
+      state.currentData = data;
+      renderTable(data);
+      populateColumnSelects(data);
+      btnDraw.disabled = false;
+    }
+
+    function populateColumnSelects(data){
+      colX.innerHTML = '<option value="">-- seleccionar --</option>';
+      colY.innerHTML = '<option value="">-- seleccionar --</option>';
+      if(!data || data.length===0) return;
+      const cols = Object.keys(data[0]);
+      cols.forEach(c=>{
+        colX.innerHTML += `<option value="${c}">${c}</option>`;
+        colY.innerHTML += `<option value="${c}">${c}</option>`;
+      });
+    }
+
+    function renderTable(data){
+      if(!data || data.length===0){ tableContainer.innerHTML = '<div class="small-muted">La hoja está vacía.</div>'; return }
+      const cols = Object.keys(data[0]);
+      let html = '<div class="table-responsive"><table class="table table-sm table-bordered"><thead class="table-light"><tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+      html += data.map(r => '<tr>' + cols.map(c=>`<td>${String(r[c] ?? '')}</td>`).join('') + '</tr>').join('');
+      html += '</tbody></table></div>';
+      tableContainer.innerHTML = html;
+    }
+
+    btnPreview.addEventListener('click', ()=>{
+      if(!state.activeSheet) return alert('Selecciona una hoja');
+      renderTable(state.currentData);
+    })
+
+    btnExportJSON.addEventListener('click', ()=>{
+      if(!state.activeSheet) return alert('Selecciona una hoja');
+      const json = JSON.stringify({meta:{sheet:state.activeSheet, generatedAt: new Date().toISOString()}, data: state.currentData}, null, 2);
+      const blob = new Blob([json], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'estadisticas_export.json'; a.click(); URL.revokeObjectURL(url);
+    })
+
+    btnDraw.addEventListener('click', ()=>{
+      const xCol = colX.value; const yCol = colY.value; const type = document.getElementById('chartType').value;
+      if(!xCol || !yCol) return alert('Selecciona columnas X e Y');
+      const data = state.currentData || [];
+      // Extraer
+      const labels = data.map(r => String(r[xCol] ?? ''));
+      const rawValues = data.map(r => { const v = r[yCol]; return (v===null||v==='')?0: Number(v) });
+
+      // Si hay valores NaN intentar convertir usando parseFloat limpia
+      for(let i=0;i<rawValues.length;i++){ if(Number.isNaN(rawValues[i])) rawValues[i]=0 }
+
+      drawChart(type, labels, rawValues, `${yCol} por ${xCol}`);
+    })
+
+    function drawChart(type, labels, values, label){
+    if(chartInstance) chartInstance.destroy();
+    const ctx = chartCanvas.getContext('2d');
+
+    const total = values.reduce((a,b)=>a+b,0);
+
+    const config = {
+        type: type,
+        data: { 
+        labels: labels, 
+        datasets: [{
+            label: label, 
+            data: values, 
+            fill: type==='line',
+            backgroundColor: [
+            '#6f42c1','#9b5de5','#ff6f91','#ff9671','#ffc75f','#f9f871'
+            ]
+        }] 
         },
         options: {
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  let value = context.raw;
-                  let total = values.reduce((a, b) => a + b, 0);
-                  let pct = ((value / total) * 100).toFixed(1);
-                  return value + " (" + pct + "%)";
+        responsive:true,
+        plugins:{
+            legend:{ position:'top' },
+            tooltip:{
+            callbacks:{
+                label: function(context){
+                const value = context.parsed;
+                const percent = total ? ((value/total)*100).toFixed(1) : 0;
+                return `${value} (${percent}%)`;
                 }
-              }
+            }
+            },
+            datalabels: {
+            formatter: function(value, context){
+                const percent = total ? ((value/total)*100).toFixed(1) : 0;
+                if(type==='pie' || type==='doughnut'){
+                return `${percent}%`;
+                } else if(type==='bar'){
+                return `${value} (${percent}%)`;
+                }
+                return value;
+            },
+            anchor: 'end',
+            align: 'end'
+            }
+        },
+        scales: (type==='pie' || type==='doughnut') ? {} : { 
+            x:{ ticks:{maxRotation:30, minRotation:0} }, 
+            y:{ beginAtZero:true } 
+        }
+        },
+        plugins: [ChartDataLabels] // 👈 necesario
+    };
+
+    chartInstance = new Chart(ctx, config);
+    }
+
+    // Inicializa con mensaje
+    renderFileList();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Supabase -->
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+// Configuración Supabase
+const SUPABASE_URL = "https://liixggvoutsznusrqdgi.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzem51c3JxZGdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0MTgwMzMsImV4cCI6MjA3MTk5NDAzM30.6kNgU-st-L0KTaFLZPhSKidgzshZHJ4MXhP1q8pIeR4";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Elementos del DOM
+const dbTableSelect = document.getElementById('dbTableSelect');
+const btnDbDraw = document.getElementById('btnDbDraw');
+const dbTableContainer = document.getElementById('dbTableContainer');
+const dbChartCanvas = document.getElementById('dbChartCanvas');
+const dbChartType = document.getElementById('dbChartType');
+
+let dbChartInstance = null;
+let currentDbData = [];
+let chartData = [];
+
+// 1️⃣ Listar tablas manualmente (reemplaza por tus tablas)
+function listarTablas(){
+  const tables = ['alcaldesa_mujer','problma_preocupa','sexo']; // si quieres automático, requiere pg_catalog
+  dbTableSelect.innerHTML = tables.map(t=>`<option value="${t}">${t}</option>`).join('');
+  if(tables.length>0) cargarTabla(tables[0]);
+}
+
+// 2️⃣ Cargar tabla seleccionada
+async function cargarTabla(tabla){
+  const { data, error } = await supabase.from(tabla).select('*');
+  if(error){ console.error(error); dbTableContainer.innerHTML = "<div class='small-muted'>Error cargando tabla</div>"; return; }
+  if(!data || data.length===0){ dbTableContainer.innerHTML = "<div class='small-muted'>Tabla vacía</div>"; return; }
+
+  currentDbData = data;
+  renderDbTable(data);
+  prepararChartData(data);
+}
+
+// 3️⃣ Renderizar tabla en HTML
+function renderDbTable(data){
+  const cols = Object.keys(data[0]);
+  let html = '<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr>';
+  html += cols.map(c=>`<th>${c}</th>`).join('');
+  html += '</tr></thead><tbody>';
+  html += data.map(r => '<tr>'+cols.map(c=>`<td>${r[c] ?? ""}</td>`).join('')+'</tr>').join('');
+  html += '</tbody></table></div>';
+  dbTableContainer.innerHTML = html;
+}
+
+// 4️⃣ Preparar datos para gráfica (toma todas las columnas de la primera fila)
+function prepararChartData(data){
+  const firstRow = data[0];
+  chartData = Object.keys(firstRow).map(key => {
+    const val = Number(firstRow[key]);
+    return { name: key, value: isNaN(val) ? firstRow[key] : val };
+  });
+}
+
+// 5️⃣ Evento cambio de tabla
+dbTableSelect.addEventListener('change', ()=>cargarTabla(dbTableSelect.value));
+
+// 6️⃣ Graficar
+btnDbDraw.addEventListener('click', ()=>{
+  if(!chartData || chartData.length===0) return alert("No hay datos para graficar");
+  const type = dbChartType.value;
+
+  const labels = chartData.map(d=>d.name);
+  const values = chartData.map(d=> typeof d.value === "number" ? d.value : 0);
+  const total = values.reduce((a,b)=>a+b,0);
+
+  if(dbChartInstance) dbChartInstance.destroy();
+  const ctx = dbChartCanvas.getContext('2d');
+
+  const config = {
+    type: type,
+    data:{
+      labels,
+      datasets:[{
+        label: 'Datos',
+        data: values,
+        backgroundColor: [
+          '#6f42c1','#9b5de5','#ff6f91','#ffc75f','#ff9671','#f9f871','#00b894','#0984e3'
+        ]
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{ position:'top' },
+        tooltip:{
+          callbacks:{
+            label: function(context){
+              const value = context.parsed;
+              const percent = total ? ((value/total)*100).toFixed(1) : 0;
+              return `${value} (${percent}%)`;
             }
           }
         }
-      });
+      },
+      scales: (type==='pie' || type==='doughnut') ? {} : { y:{ beginAtZero:true } }
     }
-    loadPapData();
+  };
 
-    // 🔹 Mapa Leaflet
-    const map = L.map("map").setView([20.67, -103.35], 12);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
-    L.polygon([
-      [20.68, -103.36],
-      [20.69, -103.34],
-      [20.66, -103.33]
-    ], {color: "orange"}).addTo(map).bindPopup("Zona recorrida");
-  </script>
+  dbChartInstance = new Chart(ctx, config);
+});
+
+// Inicializar
+listarTablas();
+</script>
+
+
 </body>
 </html>

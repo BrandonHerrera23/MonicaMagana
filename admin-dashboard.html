@@ -4,223 +4,1111 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración - Mónica Magaña</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Estilos para el panel de administración */
-        body {
-            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+        * {
             margin: 0;
             padding: 0;
-            background-color: #f5f5f7;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
         }
         
         .admin-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
+            display: flex;
+            min-height: 100vh;
         }
         
-        .admin-header {
-            background-color: #FF6B00;
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: #1e2a38;
             color: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
+            padding: 1.5rem 1rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
         }
         
-        .user-table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #344256;
         }
         
-        .user-table th, .user-table td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
+        .sidebar-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background-color: #005baa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
         }
         
-        .user-table th {
-            background-color: #f8f8f8;
-            font-weight: 600;
+        .sidebar-header h2 {
+            font-size: 1.2rem;
         }
         
-        .role-select {
-            padding: 5px;
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            color: #b8c2cc;
+            text-decoration: none;
+            padding: 0.8rem 1rem;
             border-radius: 5px;
-            border: 1px solid #ddd;
+            transition: all 0.3s;
         }
         
-        .btn {
-            padding: 8px 15px;
+        .sidebar-menu a:hover, 
+        .sidebar-menu a.active {
+            background-color: #005baa;
+            color: white;
+        }
+        
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .logout-btn {
+            margin-top: 2rem;
+            padding: 0.8rem 1rem;
+            background-color: #dc3545;
+            color: white;
             border: none;
             border-radius: 5px;
+            width: 100%;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #bd2130;
+        }
+        
+        .logout-btn i {
+            margin-right: 8px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .header h1 {
+            color: #1e2a38;
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info span {
+            margin-right: 1rem;
+            color: #5a677d;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #005baa;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card {
+            display: flex;
+            align-items: center;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .stat-icon.users {
+            background-color: #e1f0ff;
+            color: #005baa;
+        }
+        
+        .stat-icon.territorio {
+            background-color: #fff2cc;
+            color: #e6b800;
+        }
+        
+        .stat-icon.redes {
+            background-color: #d5f4f0;
+            color: #17a2b8;
+        }
+        
+        .stat-icon.admin {
+            background-color: #f8d7da;
+            color: #dc3545;
+        }
+        
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+        }
+        
+        .stat-info p {
+            color: #5a677d;
+            font-size: 0.9rem;
+        }
+        
+        /* Users Table */
+        .users-table-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .table-header h2 {
+            color: #1e2a38;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: #f5f7fa;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+        }
+        
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            margin-left: 0.5rem;
+            width: 200px;
+        }
+        
+        .add-user-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .add-user-btn i {
+            margin-right: 0.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        th {
+            font-weight: 600;
+            color: #5a677d;
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .user-cell {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar-small {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #005baa;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 0.8rem;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
             font-weight: 500;
         }
         
+        .role-admin {
+            background-color: #f8d7da;
+            color: #dc3545;
+        }
+        
+        .role-territorio {
+            background-color: #fff2cc;
+            color: #e6b800;
+        }
+        
+        .role-redes {
+            background-color: #d5f4f0;
+            color: #17a2b8;
+        }
+        
+        .role-user {
+            background-color: #e1f0ff;
+            color: #005baa;
+        }
+        
+        select {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #e0e6ed;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
         .btn-primary {
-            background-color: #FF6B00;
+            background-color: #005baa;
             color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #004280;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
         }
         
         .btn-danger {
             background-color: #dc3545;
             color: white;
         }
+        
+        .btn-danger:hover {
+            background-color: #bd2130;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #5a677d;
+        }
+        
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-header h2 {
+            color: #1e2a38;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #e0e6ed;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #005baa;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 1rem 0.5rem;
+            }
+            
+            .sidebar-header h2,
+            .sidebar-menu span {
+                display: none;
+            }
+            
+            .sidebar-menu i {
+                margin-right: 0;
+            }
+            
+            .sidebar-menu a {
+                text-align: center;
+                padding: 0.8rem 0.5rem;
+            }
+            
+            .logout-btn span {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+                padding: 1rem;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .user-info {
+                margin-top: 1rem;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-box {
+                margin-top: 1rem;
+                width: 100%;
+            }
+            
+            .add-user-btn {
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+        }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 </head>
 <body>
     <div class="admin-container">
-        <div class="admin-header">
-            <h1>Panel de Administración</h1>
-            <p>Gestión de usuarios y roles</p>
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #005baa; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">M</div>
+                <h2>Panel Admin</h2>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li><a href="inicio.html"><i class="fas fa-home"></i> <span>Inicio</span></a></li>
+                <li><a href="territorio.html"><i class="fas fa-map-marked-alt"></i> <span>Territorio</span></a></li>
+                <li><a href="redes_sociales.html"><i class="fas fa-share-alt"></i> <span>Redes Sociales</span></a></li>
+                <li><a href="#" class="active"><i class="fas fa-users-cog"></i> <span>Gestión de Usuarios</span></a></li>
+            </ul>
+            
+            <button class="logout-btn" id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar Sesión</span>
+            </button>
         </div>
         
-        <table class="user-table">
-            <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Email</th>
-                    <th>Rol</th>
-                    <th>Fecha de Registro</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody id="users-table-body">
-                <!-- Los usuarios se cargarán aquí mediante JavaScript -->
-            </tbody>
-        </table>
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Gestión de Usuarios</h1>
+                <div class="user-info">
+                    <span id="admin-name">Administrador</span>
+                    <div class="user-avatar" id="admin-avatar">A</div>
+                </div>
+            </div>
+            
+            <div id="alert-message" class="alert"></div>
+            
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="card stat-card">
+                    <div class="stat-icon users">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-users">0</h3>
+                        <p>Usuarios Totales</p>
+                    </div>
+                </div>
+                
+                <div class="card stat-card">
+                    <div class="stat-icon territorio">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="territorio-users">0</h3>
+                        <p>Usuarios Territorio</p>
+                    </div>
+                </div>
+                
+                <div class="card stat-card">
+                    <div class="stat-icon redes">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="redes-users">0</h3>
+                        <p>Usuarios Redes</p>
+                    </div>
+                </div>
+                
+                <div class="card stat-card">
+                    <div class="stat-icon admin">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="admin-users">0</h3>
+                        <p>Administradores</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Users Table -->
+            <div class="users-table-container">
+                <div class="table-header">
+                    <h2>Lista de Usuarios</h2>
+                    <div style="display: flex; align-items: center;">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-input" placeholder="Buscar usuario...">
+                        </div>
+                        <button class="add-user-btn" id="add-user-btn">
+                            <i class="fas fa-plus"></i> Nuevo Usuario
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading-indicator">
+                    <div class="loading-spinner"></div>
+                    <p>Cargando usuarios...</p>
+                </div>
+                
+                <table id="users-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Rol Actual</th>
+                            <th>Fecha de Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <!-- Los usuarios se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para editar usuario -->
+    <div class="modal" id="edit-user-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-edit-modal">&times;</span>
+            <div class="modal-header">
+                <h2>Editar Usuario</h2>
+            </div>
+            <form id="edit-user-form">
+                <input type="hidden" id="edit-user-id">
+                
+                <div class="form-group">
+                    <label for="edit-user-name">Nombre</label>
+                    <input type="text" id="edit-user-name" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-user-email">Email</label>
+                    <input type="email" id="edit-user-email" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-user-role">Rol</label>
+                    <select id="edit-user-role">
+                        <option value="territorio">Territorio</option>
+                        <option value="redes">Redes Sociales</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal para crear usuario -->
+    <div class="modal" id="create-user-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-create-modal">&times;</span>
+            <div class="modal-header">
+                <h2>Crear Nuevo Usuario</h2>
+            </div>
+            <form id="create-user-form">
+                <div class="form-group">
+                    <label for="create-user-name">Nombre Completo</label>
+                    <input type="text" id="create-user-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="create-user-email">Email</label>
+                    <input type="email" id="create-user-email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="create-user-password">Contraseña</label>
+                    <input type="password" id="create-user-password" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="create-user-role">Rol</label>
+                    <select id="create-user-role" required>
+                        <option value="territorio">Territorio</option>
+                        <option value="redes">Redes Sociales</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-create">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>
-        // Configuración de Supabase (usar las mismas credenciales)
-        const SUPABASE_URL = 'https://tu-proyecto.supabase.co';
-        const SUPABASE_ANON_KEY = 'tu-anon-key';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // Configuración de Supabase
+        const SUPABASE_URL = 'https://liixggvoutsznusrqdgi.supabase.co';
+        // IMPORTANTE: Necesitas usar una SERVICE KEY (clave de servicio) en lugar de la clave anónima
+        // Para obtenerla: Settings > API > Service Role (copia el secret)
+        const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzem51c3JxZGdpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1NjQxODAzMywiZXhwIjoyMDcxOTk0MDMzfQ.isK73Uyczy4hvz59MZ8PEG3d7erBb708c7lubnVTXIU'; // Reemplaza con tu Service Key
         
-        // Cargar usuarios
-        async function loadUsers() {
-            const { data: users, error } = await supabase
-                .from('users')
-                .select('*')
-                .order('created_at', { ascending: false });
-            
-            if (error) {
-                console.error('Error cargando usuarios:', error);
-                return;
+        // Inicializar Supabase con la clave de servicio
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+        
+        // Variables globales
+        let currentUser = null;
+        let allUsers = [];
+        
+        // Verificar autenticación y rol al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthAndRedirect();
+        });
+        
+        // Verificar autenticación y redirigir si no es admin
+        async function checkAuthAndRedirect() {
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                
+                if (!session) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                // Obtener información del usuario actual
+                const userRole = session.user.user_metadata?.role;
+                
+                if (userRole !== 'admin') {
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                currentUser = session.user;
+                
+                // Actualizar UI con información del admin
+                document.getElementById('admin-name').textContent = session.user.user_metadata?.full_name || 'Administrador';
+                document.getElementById('admin-avatar').textContent = session.user.user_metadata?.full_name?.charAt(0) || 'A';
+                
+                // Cargar usuarios
+                loadUsers();
+                
+            } catch (error) {
+                console.error('Error verificando autenticación:', error);
+                showAlert('Error al verificar autenticación', 'error');
             }
+        }
+        
+        // Cargar usuarios desde Supabase
+        async function loadUsers() {
+            try {
+                document.getElementById('loading-indicator').style.display = 'block';
+                document.getElementById('users-table-body').innerHTML = '';
+                
+                // Obtener todos los usuarios usando la API de administración
+                const { data: { users }, error } = await supabase.auth.admin.listUsers();
+                
+                if (error) {
+                    throw error;
+                }
+                
+                allUsers = users;
+                
+                // Actualizar estadísticas
+                updateUserStats(allUsers);
+                
+                // Renderizar tabla de usuarios
+                renderUsersTable(allUsers);
+                
+                document.getElementById('loading-indicator').style.display = 'none';
+                
+            } catch (error) {
+                console.error('Error cargando usuarios:', error);
+                document.getElementById('loading-indicator').style.display = 'none';
+                showAlert('Error al cargar los usuarios: ' + error.message, 'error');
+            }
+        }
+        
+        // Actualizar estadísticas de usuarios
+        function updateUserStats(users) {
+            const totalUsers = users.length;
+            const territorioUsers = users.filter(user => user.user_metadata?.role === 'territorio').length;
+            const redesUsers = users.filter(user => user.user_metadata?.role === 'redes').length;
+            const adminUsers = users.filter(user => user.user_metadata?.role === 'admin').length;
             
+            document.getElementById('total-users').textContent = totalUsers;
+            document.getElementById('territorio-users').textContent = territorioUsers;
+            document.getElementById('redes-users').textContent = redesUsers;
+            document.getElementById('admin-users').textContent = adminUsers;
+        }
+        
+        // Renderizar tabla de usuarios
+        function renderUsersTable(users) {
             const tableBody = document.getElementById('users-table-body');
             tableBody.innerHTML = '';
             
+            if (users.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            No se encontraron usuarios
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
             users.forEach(user => {
-                const row = document.createElement('tr');
+                const createdAt = new Date(user.created_at).toLocaleDateString('es-ES');
+                const userName = user.user_metadata?.full_name || 'Usuario';
+                const userEmail = user.email;
+                const userRole = user.user_metadata?.role || 'territorio';
                 
+                const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${user.full_name || 'N/A'}</td>
-                    <td>${user.email}</td>
                     <td>
-                        <select class="role-select" data-user-id="${user.id}">
-                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrador</option>
-                            <option value="territorio" ${user.role === 'territorio' ? 'selected' : ''}>Territorio</option>
-                            <option value="redes" ${user.role === 'redes' ? 'selected' : ''}>Redes Sociales</option>
-                        </select>
+                        <div class="user-cell">
+                            <div class="user-avatar-small">${userName.charAt(0)}</div>
+                            <div>${userName}</div>
+                        </div>
                     </td>
-                    <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                    <td>${userEmail}</td>
                     <td>
-                        <button class="btn btn-primary save-role" data-user-id="${user.id}">Guardar</button>
-                        <button class="btn btn-danger delete-user" data-user-id="${user.id}">Eliminar</button>
+                        <span class="role-badge role-${userRole}">
+                            ${getRoleDisplayName(userRole)}
+                        </span>
+                    </td>
+                    <td>${createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary edit-user" data-user-id="${user.id}">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            ${user.id !== currentUser.id ? `
+                            <button class="btn btn-danger delete-user" data-user-id="${user.id}">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                            ` : ''}
+                        </div>
                     </td>
                 `;
                 
                 tableBody.appendChild(row);
             });
             
-            // Agregar event listeners para los botones
-            document.querySelectorAll('.save-role').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    const userId = e.target.getAttribute('data-user-id');
-                    const roleSelect = document.querySelector(`.role-select[data-user-id="${userId}"]`);
-                    const newRole = roleSelect.value;
-                    
-                    await updateUserRole(userId, newRole);
+            // Agregar event listeners a los botones de editar
+            document.querySelectorAll('.edit-user').forEach(button => {
+                button.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    openEditModal(userId);
                 });
             });
             
-            document.querySelectorAll('.delete-user').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    const userId = e.target.getAttribute('data-user-id');
-                    if (confirm('¿Estás seguro de que quieres eliminar este usuario?')) {
-                        await deleteUser(userId);
-                    }
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.delete-user').forEach(button => {
+                button.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    deleteUser(userId);
                 });
             });
         }
         
-        // Actualizar rol de usuario
-        async function updateUserRole(userId, newRole) {
-            const { error } = await supabase
-                .from('users')
-                .update({ role: newRole })
-                .eq('id', userId);
-            
-            if (error) {
-                alert('Error actualizando rol: ' + error.message);
-            } else {
-                alert('Rol actualizado correctamente');
+        // Obtener nombre para mostrar del rol
+        function getRoleDisplayName(role) {
+            switch(role) {
+                case 'admin': return 'Administrador';
+                case 'territorio': return 'Territorio';
+                case 'redes': return 'Redes Sociales';
+                default: return role;
             }
+        }
+        
+        // Abrir modal para editar usuario
+        function openEditModal(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            
+            if (!user) return;
+            
+            document.getElementById('edit-user-id').value = user.id;
+            document.getElementById('edit-user-name').value = user.user_metadata?.full_name || '';
+            document.getElementById('edit-user-email').value = user.email;
+            document.getElementById('edit-user-role').value = user.user_metadata?.role || 'territorio';
+            
+            document.getElementById('edit-user-modal').style.display = 'flex';
+        }
+        
+        // Cerrar modal de edición
+        function closeEditModal() {
+            document.getElementById('edit-user-modal').style.display = 'none';
+        }
+        
+        // Abrir modal para crear usuario
+        function openCreateModal() {
+            document.getElementById('create-user-form').reset();
+            document.getElementById('create-user-modal').style.display = 'flex';
+        }
+        
+        // Cerrar modal de creación
+        function closeCreateModal() {
+            document.getElementById('create-user-modal').style.display = 'none';
+        }
+        
+        // Mostrar alerta
+        function showAlert(message, type = 'success') {
+            const alertElement = document.getElementById('alert-message');
+            alertElement.textContent = message;
+            alertElement.className = type === 'success' ? 'alert alert-success' : 'alert alert-error';
+            alertElement.style.display = 'block';
+            
+            // Ocultar alerta después de 5 segundos
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
         }
         
         // Eliminar usuario
         async function deleteUser(userId) {
-            // Primero eliminar de la tabla users
-            const { error: userError } = await supabase
-                .from('users')
-                .delete()
-                .eq('id', userId);
-            
-            if (userError) {
-                alert('Error eliminando usuario: ' + userError.message);
+            if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) {
                 return;
             }
             
-            // Luego eliminar de Auth (esto requiere una función edge o server-side)
-            alert('Usuario eliminado de la base de datos. Nota: Para eliminar completamente el usuario de Auth, se necesita una función server-side.');
-            
-            // Recargar la lista de usuarios
-            loadUsers();
+            try {
+                const { error } = await supabase.auth.admin.deleteUser(userId);
+                
+                if (error) {
+                    throw error;
+                }
+                
+                showAlert('Usuario eliminado correctamente');
+                
+                // Recargar la lista de usuarios
+                loadUsers();
+                
+            } catch (error) {
+                console.error('Error eliminando usuario:', error);
+                showAlert('Error al eliminar el usuario: ' + error.message, 'error');
+            }
         }
         
-        // Verificar si el usuario actual es administrador
-        async function checkAdmin() {
-            const { data: { session } } = await supabase.auth.getSession();
-            
-            if (!session) {
+        // Event Listeners
+        document.getElementById('logout-btn').addEventListener('click', async function() {
+            try {
+                await supabase.auth.signOut();
                 window.location.href = 'index.html';
-                return;
+            } catch (error) {
+                console.error('Error cerrando sesión:', error);
+                showAlert('Error al cerrar sesión', 'error');
             }
-            
-            const { data: userData, error } = await supabase
-                .from('users')
-                .select('role')
-                .eq('id', session.user.id)
-                .single();
-            
-            if (error || userData.role !== 'admin') {
-                window.location.href = 'index.html';
-                return;
-            }
-            
-            // Cargar usuarios si es administrador
-            loadUsers();
-        }
+        });
         
-        // Ejecutar verificación al cargar
-        checkAdmin();
+        document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+        document.getElementById('cancel-edit').addEventListener('click', closeEditModal);
+        
+        document.getElementById('close-create-modal').addEventListener('click', closeCreateModal);
+        document.getElementById('cancel-create').addEventListener('click', closeCreateModal);
+        
+        document.getElementById('add-user-btn').addEventListener('click', openCreateModal);
+        
+        document.getElementById('edit-user-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('edit-user-id').value;
+            const newRole = document.getElementById('edit-user-role').value;
+            
+            try {
+                // Actualizar el rol del usuario
+                const { data, error } = await supabase.auth.admin.updateUserById(
+                    userId,
+                    { user_metadata: { role: newRole } }
+                );
+                
+                if (error) {
+                    throw error;
+                }
+                
+                showAlert('Rol de usuario actualizado correctamente');
+                closeEditModal();
+                
+                // Recargar la lista de usuarios
+                loadUsers();
+                
+            } catch (error) {
+                console.error('Error actualizando usuario:', error);
+                showAlert('Error al actualizar el usuario: ' + error.message, 'error');
+            }
+        });
+        
+        document.getElementById('create-user-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('create-user-name').value;
+            const email = document.getElementById('create-user-email').value;
+            const password = document.getElementById('create-user-password').value;
+            const role = document.getElementById('create-user-role').value;
+            
+            try {
+                // Crear nuevo usuario
+                const { data, error } = await supabase.auth.admin.createUser({
+                    email: email,
+                    password: password,
+                    email_confirm: true, // Confirmar el email automáticamente
+                    user_metadata: {
+                        full_name: name,
+                        role: role
+                    }
+                });
+                
+                if (error) {
+                    throw error;
+                }
+                
+                showAlert('Usuario creado correctamente');
+                closeCreateModal();
+                
+                // Recargar la lista de usuarios
+                loadUsers();
+                
+            } catch (error) {
+                console.error('Error creando usuario:', error);
+                showAlert('Error al crear el usuario: ' + error.message, 'error');
+            }
+        });
+        
+        // Búsqueda de usuarios
+        document.getElementById('search-input').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            if (searchTerm === '') {
+                renderUsersTable(allUsers);
+                return;
+            }
+            
+            const filteredUsers = allUsers.filter(user => {
+                const userName = (user.user_metadata?.full_name || '').toLowerCase();
+                const userEmail = (user.email || '').toLowerCase();
+                
+                return userName.includes(searchTerm) || 
+                       userEmail.includes(searchTerm);
+            });
+            
+            renderUsersTable(filteredUsers);
+        });
+        
+        // Cerrar modales al hacer clic fuera del contenido
+        window.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('edit-user-modal')) {
+                closeEditModal();
+            }
+            if (e.target === document.getElementById('create-user-modal')) {
+                closeCreateModal();
+            }
+        });
     </script>
 </body>
 </html>

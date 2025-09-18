@@ -6,6 +6,8 @@
     <title>Diputada Mónica Magaña - Movimiento Ciudadano</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/inicio.css">
+
+    
     <!-- Incluir Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
     
@@ -219,14 +221,15 @@
 
     <script>
         // Configuración de Supabase
-        const SUPABASE_URL = 'https://liixggvoutsznusrqdgi.supabase.co'; // Reemplaza con tu URL de Supabase
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzenVzcXJkZ2kiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTY5NjE0NDYxOCwiZXhwIjoyMDExNzIwNjE4fQ.4h2kR6MlK13Hkf9z7KqJ3Q4Z4Z4Z4Z4Z4Z4Z4Z4Z4Z4'; // Reemplaza con tu clave anónima de Supabase
+        const SUPABASE_URL = 'https://liixggvoutsznusrqdgi.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpaXhnZ3ZvdXRzem51c3JxZGdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY0MTgwMzMsImV4cCI6MjA3MTk5NDAzM30.6kNgU-st-L0KTaFLZPhSKidgzshZHJ4MXhP1q8pIeR4';
 
         // Inicializar Supabase
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // Estado de autenticación
         let currentUser = null;
+        let isCheckingAuth = false;
 
         // Funcionalidad para el modal de autenticación
         document.getElementById('login-link').addEventListener('click', function(e) {
@@ -379,42 +382,17 @@
                     throw error;
                 }
                 
-                // Obtener información del usuario desde la tabla users
-                const { data: userData, error: userError } = await supabase
-                    .from('users')
-                    .select('*')
-                    .eq('id', data.user.id)
-                    .single();
-                
-                if (userError) {
-                    // Si el usuario no existe en la tabla users, crearlo
-                    const { error: insertError } = await supabase
-                        .from('users')
-                        .insert([
-                            { 
-                                id: data.user.id, 
-                                email: data.user.email,
-                                full_name: data.user.user_metadata.full_name || '',
-                                role: data.user.user_metadata.role || 'territorio'
-                            }
-                        ]);
-                    
-                    if (insertError) throw insertError;
-                    
-                    // Recargar datos del usuario
-                    currentUser = {
-                        ...data.user,
-                        role: data.user.user_metadata.role || 'territorio'
-                    };
-                } else {
-                    currentUser = {
-                        ...data.user,
-                        role: userData.role
-                    };
-                }
+                // Usar los metadatos del usuario directamente de Supabase Auth
+                currentUser = {
+                    ...data.user,
+                    role: data.user.user_metadata.role || 'territorio'
+                };
                 
                 // Cerrar modal
                 document.getElementById('auth-modal').style.display = 'none';
+                
+                // Actualizar la interfaz
+                updateUIAfterLogin();
                 
                 // Redirigir según el rol
                 redirectBasedOnRole(currentUser.role);
@@ -432,78 +410,90 @@
                     window.location.href = 'admin-dashboard.html'; // Página de administración
                     break;
                 case 'territorio':
-                    window.location.href = 'territorio.html';
+                    window.location.href = 'inicio.html';
                     break;
                 case 'redes':
                     window.location.href = 'redes_sociales.html';
                     break;
                 default:
-                    window.location.href = 'index.html';
+                    // No redirigir, permanecer en index.html
+                    console.log('Usuario autenticado, pero sin redirección específica');
             }
+        }
+
+        // Actualizar la interfaz después del login
+        function updateUIAfterLogin() {
+            document.getElementById('login-link').textContent = 'Mi Cuenta';
+            
+            // Reemplazar el evento de clic para que cierre sesión
+            const loginLink = document.getElementById('login-link');
+            const newLoginLink = loginLink.cloneNode(true);
+            loginLink.parentNode.replaceChild(newLoginLink, loginLink);
+            
+            newLoginLink.addEventListener('click', async function(e) {
+                e.preventDefault();
+                await supabase.auth.signOut();
+                window.location.reload();
+            });
         }
 
         // Verificar si hay una sesión activa al cargar la página
         async function checkAuth() {
-            const { data: { session } } = await supabase.auth.getSession();
+            if (isCheckingAuth) return;
+            isCheckingAuth = true;
             
-            if (session) {
-                // Obtener información del usuario
-                const { data: userData, error } = await supabase
-                    .from('users')
-                    .select('*')
-                    .eq('id', session.user.id)
-                    .single();
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
                 
-                if (!error) {
+                if (session) {
+                    // Usar los metadatos del usuario directamente
                     currentUser = {
                         ...session.user,
-                        role: userData.role
+                        role: session.user.user_metadata.role || 'territorio'
                     };
                     
-                    // Cambiar el texto del botón de login
-                    document.getElementById('login-link').textContent = 'Mi Cuenta';
+                    // Actualizar la interfaz
+                    updateUIAfterLogin();
+                    
+                    // NO redirigir automáticamente - permitir que el usuario vea index.html
+                    console.log('Usuario autenticado, pero permaneciendo en index.html');
                 }
+                
+                // Verificar si hay un token de verificación en la URL
+                await handleEmailVerification();
+            } catch (error) {
+                console.error('Error verificando autenticación:', error);
+            } finally {
+                isCheckingAuth = false;
             }
-            
-            // Verificar si hay un token de verificación en la URL
-            handleEmailVerification();
         }
 
         // Manejar la verificación de email desde el enlace
         async function handleEmailVerification() {
-            const hash = window.location.hash;
-            if (hash.includes('type=recovery')) {
-                // Esto es para recuperación de contraseña, no para verificación
-                return;
-            }
-            
             // Verificar si hay un token de acceso en la URL (para verificación de email)
             const { data, error } = await supabase.auth.getSession();
-            if (data.session) {
+            if (data && data.session) {
                 // El usuario ha sido verificado y tiene una sesión activa
                 window.location.hash = '';
                 
-                // Obtener información del usuario
-                const { data: userData, error: userError } = await supabase
-                    .from('users')
-                    .select('*')
-                    .eq('id', data.session.user.id)
-                    .single();
+                // Obtener información del usuario desde los metadatos
+                currentUser = {
+                    ...data.session.user,
+                    role: data.session.user.user_metadata.role || 'territorio'
+                };
                 
-                if (!userError) {
-                    currentUser = {
-                        ...data.session.user,
-                        role: userData.role
-                    };
-                    
-                    // Redirigir según el rol
-                    redirectBasedOnRole(currentUser.role);
-                }
+                // Actualizar la interfaz
+                updateUIAfterLogin();
+                
+                // Mostrar mensaje de éxito
+                alert('¡Email verificado correctamente!');
             }
         }
 
         // Ejecutar verificación de autenticación al cargar
-        checkAuth();
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
 
         // Animación suave al hacer scroll a las secciones
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -523,7 +513,3 @@
     </script>
 </body>
 </html>
-
-
-
-
